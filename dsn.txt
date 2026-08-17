@@ -1,0 +1,1 @@
+mysql+pymysql://wangfangze:sdYA#cu72@fe-c-cac64f49b4ebc768-internal.starrocks.aliyuncs.com:9030/ads

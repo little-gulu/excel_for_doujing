@@ -24,17 +24,18 @@ pip install -r requirements.txt
 
 ### 2. 配置 StarRocks 连接
 
-确保已配置 StarRocks DSN，支持以下方式：
+**方式 1：DSN 文件（推荐）**
+
+DSN 已保存在 `dsn.txt`，程序会自动读取。
+
+**方式 2：环境变量**
 
 ```bash
-# 方式 1：环境变量
+# 方式 1：直接设置
 export STARROCKS_DSN="mysql+pymysql://user:pass@host:9030/database"
 
-# 方式 2：环境变量指向文件
-export STARROCKS_DSN_FILE="/path/to/dsn_file"
-
-# 方式 3：默认文件位置
-# /home/dev_fz/dsp-ai/local_dev/starrocks_dsn
+# 方式 2：文件路径
+export STARROCKS_DSN_FILE="/home/dev_fz/settlement_service/dsn.txt"
 ```
 
 ### 3. 运行服务
