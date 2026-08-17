@@ -1,0 +1,98 @@
+# 结算认可率自动化服务配置文件
+
+# 账户配置
+account_id: 10001390
+
+# 链接 ID 过滤配置（广告主 Excel 中需要筛选的链接 ID）
+link_id_filter:
+  - 2048
+  - 2049
+  - 2050
+  - 2051
+
+# 链接 ID → 广告包名映射
+# 20260803 及之前：全部是 iOS (com.taobao.fleamarket)
+# 20260804 开始：2048=iOS, 2049=安卓
+link_id_mapping:
+  before_0803:
+    default_package: "com.taobao.fleamarket"
+  after_0804:
+    2048: "com.taobao.fleamarket"
+    2049: "com.taobao.idlefish"
+    2050: "com.taobao.fleamarket"
+    2051: "com.taobao.fleamarket"
+
+# 数仓查询配置
+starrocks:
+  # 查询的账户 ID
+  account_id: 10001390
+  # 广告包名列表
+  ad_package_names:
+    - "com.taobao.fleamarket"
+    - "com.taobao.idlefish"
+  # 消耗金额字段
+  cost_field: "dsp_cost"
+  # 转化数字段（从 convert 表 COUNT 得到）
+  conv2_field: "conv_pv"
+
+# 时间范围配置（相对运行日期）
+# 查询/更新 Excel 为运行服务的时间天 -1 ～ 运行时间天 -8
+date_range:
+  days_before_start: 1   # 开始：运行日期 -1 天
+  days_before_end: 8     # 结束：运行日期 -8 天
+
+# 目标 Excel 配置
+target_excel:
+  path: ""  # 运行时通过 GUI 指定
+  sheet_name: "结算认可率"
+  data_start_row: 2  # 数据从第 2 行开始（第 1 行表头）
+
+# 唯一键配置（用于覆盖更新）
+# 分区 + 链接 id 为唯一标识
+unique_keys:
+  - "分区"
+  - "链接 id"
+
+# 列映射配置（广告主 Excel 列 → 程序内部字段）
+column_mapping:
+  分区: "A"
+  任务 id: "B"
+  渠道: "C"
+  代理名称: "D"
+  广告 id: "E"
+  类目 id: "F"
+  链接 id: "G"
+  uv: "H"
+  发布 uv: "I"
+  发布率: "J"
+  购买 uv: "K"
+  购买率: "L"
+  留存 uv: "M"
+  留存率: "N"
+  质量分: "O"
+  结算单价: "P"
+  结算比例: "Q"
+  
+  # 计算列（程序自动填充）
+  结算金额: "R"
+  消耗金额: "S"
+  回传: "T"
+  结算认可率: "U"
+  盈亏金额: "V"
+  实际 cpa: "W"
+
+# 公式配置
+formulas:
+  结算金额: "结算单价 × uv"
+  消耗金额: "SUM(cost) from StarRocks"
+  回传: "SUM(conv2) from StarRocks"
+  结算认可率: "uv / conv2"
+  盈亏金额: "结算金额 - 消耗金额"
+  实际 cpa: "消耗金额 / conv2"
+
+# 条件格式配置
+conditional_formatting:
+  盈亏金额:
+    column: "V"
+    red_fill: "FFFFC7CE"   # 亏损（负值）
+    green_fill: "FFC6EFCE"  # 盈利（正值）
